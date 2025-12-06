@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome CDN -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      max-width: 390px;
+      margin: auto;
+      padding-top: 4rem;
+      transition: .3s ease;
+    }
+
+    /* Анимация большой галочки */
+    .checkmark {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      stroke-width: 3;
+      stroke: #fff;
+      stroke-miterlimit: 10;
+      box-shadow: inset 0px 0px 0px #4caf50;
+      animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+    }
+
+    .checkmark__circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      animation: stroke .6s cubic-bezier(.65, .05, .36, 1) forwards;
+      stroke: #4caf50;
+      fill: none;
+    }
+
+    .checkmark__check {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: stroke .3s ease .6s forwards;
+      fill: none;
+    }
+
+    @keyframes stroke {
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes scale {
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    @keyframes fill {
+      100% {
+        box-shadow: inset 0px 0px 0px 60px #4caf50;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-sans bg-gray-100">
+
+  <!-- HEADER -->
+  <header id="header"
+    class="fixed top-0 left-0 right-0 flex items-center justify-between p-4 shadow-lg bg-gray-200 z-50">
+
+    <button class="p-2">
+      <i class="fa-solid fa-bars text-2xl text-gray-800"></i>
+    </button>
+
+    <span></span>
+
+    <button id="cart-btn" class="relative p-2">
+      <i class="fa-solid fa-cart-shopping text-2xl text-gray-800"></i>
+      <span id="cart-count"
+        class="absolute -top-1 -right-1 bg-red-600 text-white rounded-full text-xs px-1">0</span>
+    </button>
+
+  </header>
+
+  <!-- PRODUCTS -->
+  <main id="products-view" class="p-4 grid grid-cols-2 gap-4"></main>
+
+  <!-- CART VIEW -->
+  <section id="cart-view" class="hidden p-4">
+    <h2 class="text-2xl font-semibold mb-4">Cart</h2>
+
+    <div id="cart-items" class="space-y-4"></div>
+
+    <button id="get-products"
+      class="mt-6 w-full py-3 text-white rounded-lg text-lg shadow-md transition bg-purple-600 hover:bg-purple-700">
+      LEARN MORE
+    </button>
+  </section>
+
+  <!-- MODAL (только галочка) -->
+  <div id="modal"
+    class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden">
+
+    <svg class="checkmark" viewBox="0 0 52 52">
+      <circle class="checkmark__circle" cx="26" cy="26" r="25" />
+      <path class="checkmark__check" d="M14 27l7 7 16-16" />
+    </svg>
+
+  </div>
+
+  <script>
+    /* === 3 РАНДОМНЫЕ ТЕМЫ === */
+    const themes = [
+      {
+        header: "bg-gray-200",
+        body: "bg-gray-100",
+        button: "bg-purple-600 hover:bg-purple-700"
+      },
+      {
+        header: "bg-blue-200",
+        body: "bg-blue-100",
+        button: "bg-blue-600 hover:bg-blue-700"
+      },
+      {
+        header: "bg-green-200",
+        body: "bg-green-100",
+        button: "bg-green-600 hover:bg-green-700"
+      }
+    ];
+
+    function applyRandomTheme() {
+      const t = themes[Math.floor(Math.random() * themes.length)];
+
+      document.body.className = `font-sans min-h-screen ${t.body}`;
+      document.getElementById("header").className =
+        `fixed top-0 left-0 right-0 flex items-center justify-between p-4 shadow-lg z-50 ${t.header}`;
+
+      const btn = document.getElementById("get-products");
+      btn.className = `mt-6 w-full py-3 text-white rounded-lg text-lg shadow-md transition ${t.button}`;
+    }
+
+    applyRandomTheme();
+
+    /* === ТОВАРЫ === */
+    const products = [
+      { id: 1, name: "iPhone 16 Pro Max", img: "1.jpg" },
+      { id: 2, name: "iPhone 14", img: "2.jpg" },
+      { id: 3, name: "iPhone 15 Pro", img: "3.jpg" },
+      { id: 4, name: "iPhone 16", img: "4.jpg" },
+      { id: 5, name: "iPhone 16e", img: "5.jpg" },
+      { id: 6, name: "iPhone 16", img: "6.jpg" },
+      { id: 7, name: "iPhone 16 Pro Max", img: "7.jpg" },
+      { id: 8, name: "iPhone 13", img: "8.jpg" },
+    ];
+
+    const cart = new Set();
+
+    function renderProducts() {
+      const out = document.getElementById("products-view");
+      out.innerHTML = "";
+
+      products.forEach(p => {
+        const el = document.createElement("div");
+        el.className = "bg-white rounded-xl shadow-lg p-3 flex flex-col";
+
+        el.innerHTML = `
+          <img src="${p.img}" class="rounded-lg mb-2 object-cover h-40 w-full">
+          <div class="flex items-center justify-between">
+            <h3 class="font-medium text-base">${p.name}</h3>
+            <button class="text-green-600 hover:text-green-800 text-xl">
+              <i class="fa-solid fa-cart-plus"></i>
+            </button>
+          </div>
+        `;
+
+        el.querySelector("button").onclick = () => {
+          if (cart.has(p.id)) {
+            cart.delete(p.id);
+            el.classList.remove("border-4", "border-green-500");
+          } else {
+            cart.add(p.id);
+            el.classList.add("border-4", "border-green-500");
+          }
+
+          document.getElementById("cart-count").textContent = cart.size;
+        };
+
+        out.appendChild(el);
+      });
+    }
+
+    renderProducts();
+
+    /* === КОРЗИНА === */
+    document.getElementById("cart-btn").onclick = () => {
+      document.getElementById("products-view").classList.add("hidden");
+      document.getElementById("cart-view").classList.remove("hidden");
+      renderCart();
+    };
+
+    function renderCart() {
+      const box = document.getElementById("cart-items");
+      box.innerHTML = "";
+
+      cart.forEach(id => {
+        const item = products.find(x => x.id === id);
+
+        const row = document.createElement("div");
+        row.className =
+          "flex items-center bg-white rounded-2xl shadow-xl p-4 space-x-4";
+
+        row.innerHTML = `
+          <img src="${item.img}" class="h-20 w-20 rounded-lg object-cover">
+          <h3 class="text-lg font-semibold">${item.name}</h3>
+        `;
+
+        box.appendChild(row);
+      });
+
+      if (cart.size === 0) {
+        box.innerHTML = `<p class="text-gray-600">Корзина пуста</p>`;
+      }
+    }
+
+    /* === МОДАЛКА С ГАЛОЧКОЙ === */
+    document.getElementById("get-products").onclick = () => {
+      const modal = document.getElementById("modal");
+      modal.classList.remove("hidden");
+
+      setTimeout(() => modal.classList.add("hidden"), 2000);
+    };
+  </script>
+
+</body>
+
+</html>
